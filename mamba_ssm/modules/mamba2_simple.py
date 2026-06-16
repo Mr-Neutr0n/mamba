@@ -159,7 +159,6 @@ class Mamba2Simple(nn.Module):
             z, xBC, dt = torch.split(
                 zxbcdt, [self.d_inner, self.d_inner + 2 * self.ngroups * self.d_state, self.nheads], dim=-1
             )
-            dt = F.softplus(dt + self.dt_bias)  # (B, L, nheads)
             assert self.activation in ["silu", "swish"]
 
             # 1D Convolution
@@ -188,6 +187,8 @@ class Mamba2Simple(nn.Module):
                 chunk_size=self.chunk_size,
                 D=self.D,
                 z=None,
+                dt_bias=self.dt_bias,
+                dt_softplus=True,
                 seq_idx=seq_idx,
                 initial_states=initial_states,
                 **dt_limit_kwargs,
